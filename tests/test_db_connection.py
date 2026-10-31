@@ -1,6 +1,7 @@
 from collections.abc import AsyncGenerator
 from typing import Any
 
+import pytest
 import pytest_asyncio
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncConnection
@@ -14,6 +15,7 @@ async def db_connection()-> AsyncGenerator[AsyncConnection, Any, None]:
         yield connection
 
 
+@pytest.mark.asyncio
 async def test_db_connection(db_connection: AsyncGenerator[AsyncConnection, Any, None]) -> None:
     result = await db_connection.execute(
         text("SELECT 1")
