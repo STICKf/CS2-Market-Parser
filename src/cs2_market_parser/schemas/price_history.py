@@ -1,6 +1,8 @@
-from typing import NamedTuple
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated, NamedTuple
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CurrenciesFloat(BaseModel):
@@ -16,10 +18,10 @@ class CurrenciesInt(BaseModel):
 
 
 class HistoryRecord(NamedTuple):
-    timestamp: int
-    RUB: float
-    USD: float
-    EUR: float
+    timestamp: datetime
+    RUB: Annotated[Decimal, Field(max_digits=11, decimal_places=2)]
+    USD: Annotated[Decimal, Field(max_digits=10, decimal_places=3)]
+    EUR: Annotated[Decimal, Field(max_digits=10, decimal_places=3)]
 
 
 class ItemData(BaseModel):

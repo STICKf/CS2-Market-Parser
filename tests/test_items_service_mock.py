@@ -1,9 +1,9 @@
 from unittest.mock import AsyncMock
+
 import pytest
 
-
-from cs2_market_parser.services import ItemsService
 from cs2_market_parser.schemas.item import Item
+from cs2_market_parser.services import ItemsService
 
 
 @pytest.fixture
@@ -30,9 +30,9 @@ def items_service(mock_session, mock_api_client):
 @pytest.mark.asyncio
 async def test_sync_items_inserts_items(
     items_service: ItemsService, 
-    mock_session, 
-    mock_api_client, 
-    monkeypatch):
+    mock_session: AsyncMock, 
+    mock_api_client:AsyncMock, 
+    monkeypatch: pytest.MonkeyPatch):
 
     mock_api_client.get_items.return_value = [
         Item(id=1, hash_name="AK-47 | Redline"),
@@ -48,21 +48,12 @@ async def test_sync_items_inserts_items(
     assert mock_session.commit.await_count == 1
     assert mock_session.rollback.await_count == 0
 
-    stmt = mock_session.execute.call_args.args[0]
+    _, payload = mock_session.execute.call_args.args
 
-    inserted_payload = stmt._multi_values[0]
-
-    raw_row = stmt._multi_values[0][0]
-    inserted_row = {
-        (col.name if hasattr(col, "name") else col): val 
-        for col, val in raw_row.items()
-    }
-
-
-    assert len(inserted_payload) == 1
-    assert inserted_row["id"] == 3
-    assert inserted_row["hash_name"] == "M4A4 | Howl"
-    assert inserted_row["is_active"] is False
+    assert len(payload) == 1
+    assert payload[0]["id"] == 3
+    assert payload[0]["hash_name"] == "M4A4 | Howl"
+    assert payload[0]["is_active"] is False
 
 
 @pytest.mark.asyncio

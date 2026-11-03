@@ -1,3 +1,6 @@
+from datetime import UTC, datetime
+from decimal import Decimal
+
 import pytest
 from pydantic import ValidationError
 
@@ -37,15 +40,16 @@ def test_price_history_valid_json(valid_price_history_json_payload):
     assert response.data.id == 272444
     assert response.data.max.RUB == 1488888.0
     assert len(response.data.history) == 5
-    assert response.data.history[0].timestamp == 1793287837
+    assert response.data.history[0].timestamp == datetime.fromtimestamp(1793287837, tz=UTC)
+    assert response.data.history[0].RUB == Decimal("990.2")
 
 def test_history_record_types(valid_price_history_json_payload):
     response = PriceHistoryResponse.model_validate_json(valid_price_history_json_payload)
     record = response.data.history[0]
 
     assert isinstance(record, HistoryRecord)
-    assert isinstance(record.timestamp, int)
-    assert isinstance(record.RUB, float)
+    assert isinstance(record.timestamp, datetime)
+    assert isinstance(record.RUB, Decimal)
 
 def test_price_history_invalid_json():
     invalid_json_payload = """

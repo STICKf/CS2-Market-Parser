@@ -1,7 +1,8 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Integer
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Integer, Numeric
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from cs2_market_parser.database.base import Base
@@ -13,7 +14,7 @@ if TYPE_CHECKING:
 class PriceHistory(Base):
     __tablename__ = "price_history"
 
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     item_id: Mapped[int] = mapped_column(
         ForeignKey("items.id", ondelete="CASCADE"),
         nullable=False
@@ -24,22 +25,19 @@ class PriceHistory(Base):
         nullable=False
     )
 
-    # api csgo market отдает цены в рублях с точностью
-    # до копеек (2 цифры после запятой)
-    price_rub: Mapped[int] = mapped_column(
-        Integer,
+    price_rub: Mapped[Decimal] = mapped_column(
+        Numeric(precision=11, scale=2),
         nullable=False
     )
 
-    # api csgo market отдает цены в долларах/евро с точностью
-    # до 1/10 цента (3 цифры после запятой)
-    price_usd: Mapped[int] = mapped_column(
-        Integer,
+
+    price_usd: Mapped[Decimal] = mapped_column(
+        Numeric(precision=10, scale=3),
         nullable=False
     )
 
-    price_eur: Mapped[int] = mapped_column(
-        Integer,
+    price_eur: Mapped[Decimal] = mapped_column(
+        Numeric(precision=10, scale=3),
         nullable=False
     )
 

@@ -1,3 +1,6 @@
+from datetime import UTC, datetime
+from decimal import Decimal
+
 import httpx
 import pytest
 import pytest_asyncio
@@ -125,8 +128,8 @@ async def test_get_price_history_valid(market_client: MarketAPIClient, respx_moc
     records = await market_client.get_price_history(item_id=272444)
     record = records[0]
     
-    assert record.timestamp == 1793287837
-    assert records[0].RUB == 990.2
+    assert record.timestamp == datetime.fromtimestamp(1793287837, tz=UTC)
+    assert records[0].RUB == Decimal("990.2")
     assert len(records) == 5
 
 

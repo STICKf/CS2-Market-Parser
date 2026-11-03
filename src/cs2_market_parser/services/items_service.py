@@ -25,16 +25,15 @@ class ItemsService:
 
         payload = [
             {
-                    **item.model_dump(),
-                    "is_active": False
-                }
-                for item in market_api_items
-                if item.id not in existing_ids
-            ]
+                **item.model_dump(),
+                "is_active": False
+            }
+            for item in market_api_items
+            if item.id not in existing_ids
+        ]
 
         if payload:
-            stmt = insert(Item).values(payload)
-            await self.session.execute(stmt)
+            await self.session.execute(insert(Item), payload)
             await self.session.commit()
         else:
             await self.session.rollback()

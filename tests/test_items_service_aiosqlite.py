@@ -1,8 +1,8 @@
 from collections.abc import AsyncGenerator
 from unittest.mock import AsyncMock
+
 import pytest
 import pytest_asyncio
-
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -14,13 +14,12 @@ from sqlalchemy.pool import StaticPool
 
 from cs2_market_parser.database.base import Base
 from cs2_market_parser.database.models.item import Item
-from cs2_market_parser.services import ItemsService
 from cs2_market_parser.schemas.item import Item as SchemaItem
-
+from cs2_market_parser.services import ItemsService
 
 
 @pytest_asyncio.fixture
-async def async_engine() -> AsyncGenerator[AsyncEngine, None]:
+async def async_engine() -> AsyncGenerator[AsyncEngine]:
     engine = create_async_engine(
         "sqlite+aiosqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -39,7 +38,7 @@ async def async_engine() -> AsyncGenerator[AsyncEngine, None]:
 
 
 @pytest_asyncio.fixture
-async def db_session(async_engine: AsyncEngine) -> AsyncGenerator[AsyncSession, None]:
+async def db_session(async_engine: AsyncEngine) -> AsyncGenerator[AsyncSession]:
     session_factory = async_sessionmaker(
         bind=async_engine,
         class_=AsyncSession,

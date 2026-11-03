@@ -1,20 +1,21 @@
-"""create initial tables
+"""db: initial migration
 
-Revision ID: 5d5820c0723d
+Revision ID: 4420d13f53e1
 Revises: 
-Create Date: 2026-10-29 14:42:37.151022
+Create Date: 2026-11-03 22:29:42.853731
 
 """
-from collections.abc import Sequence
+from typing import Sequence, Union
 
-import sqlalchemy as sa
 from alembic import op
+import sqlalchemy as sa
+
 
 # revision identifiers, used by Alembic.
-revision: str = '5d5820c0723d'
-down_revision: str | Sequence[str] | None = None
-branch_labels: str | Sequence[str] | None = None
-depends_on: str | Sequence[str] | None = None
+revision: str = '4420d13f53e1'
+down_revision: Union[str, Sequence[str], None] = None
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
@@ -30,12 +31,12 @@ def upgrade() -> None:
     sa.UniqueConstraint('hash_name')
     )
     op.create_table('price_history',
-    sa.Column('id', sa.BigInteger(), nullable=False),
+    sa.Column('id', sa.BigInteger().with_variant(sa.Integer(), 'sqlite'), autoincrement=True, nullable=False),
     sa.Column('item_id', sa.Integer(), nullable=False),
     sa.Column('sold_at', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('price_rub', sa.Integer(), nullable=False),
-    sa.Column('price_usd', sa.Integer(), nullable=False),
-    sa.Column('price_eur', sa.Integer(), nullable=False),
+    sa.Column('price_rub', sa.Numeric(precision=11, scale=2), nullable=False),
+    sa.Column('price_usd', sa.Numeric(precision=10, scale=3), nullable=False),
+    sa.Column('price_eur', sa.Numeric(precision=10, scale=3), nullable=False),
     sa.ForeignKeyConstraint(['item_id'], ['items.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')
     )
