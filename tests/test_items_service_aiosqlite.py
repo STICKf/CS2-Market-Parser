@@ -49,21 +49,21 @@ async def db_session(async_engine: AsyncEngine) -> AsyncGenerator[AsyncSession]:
 
 
 @pytest.fixture
-def mock_api_client() -> AsyncMock:
+def mock_market_client() -> AsyncMock:
     client = AsyncMock()
     return client
 
 
 @pytest.fixture
-def items_service(db_session: AsyncSession, mock_api_client: AsyncMock) -> ItemsService:
-    return ItemsService(session=db_session, api_client=mock_api_client)
+def items_service(db_session: AsyncSession, mock_market_client: AsyncMock) -> ItemsService:
+    return ItemsService(session=db_session, market_client=mock_market_client)
 
 
 @pytest.mark.asyncio
 async def test_sync_items_inserts_new_and_skips_existing(
     items_service: ItemsService,
     db_session: AsyncSession,
-    mock_api_client: AsyncMock,
+    mock_market_client: AsyncMock,
 ) -> None:
 
     existing_item = Item(id=1, hash_name="AK-47 | Redline", is_active=True)
@@ -71,7 +71,7 @@ async def test_sync_items_inserts_new_and_skips_existing(
     await db_session.commit()
 
 
-    mock_api_client.get_items.return_value = [
+    mock_market_client.get_items.return_value = [
         SchemaItem(id=1, hash_name="AK-47 | Redline"),
         SchemaItem(id=2, hash_name="AWP | Asiimov"),
         SchemaItem(id=3, hash_name="M4A4 | Howl"),
@@ -103,7 +103,7 @@ async def test_sync_items_inserts_new_and_skips_existing(
 async def test_sync_items_no_changes_when_database_is_up_to_date(
     items_service: ItemsService,
     db_session: AsyncSession,
-    mock_api_client: AsyncMock,
+    mock_market_client: AsyncMock,
 ) -> None:
     """Проверяем, что если все скины уже есть, база не меняется."""
 
@@ -111,7 +111,7 @@ async def test_sync_items_no_changes_when_database_is_up_to_date(
     db_session.add(item)
     await db_session.commit()
 
-    mock_api_client.get_items.return_value = [
+    mock_market_client.get_items.return_value = [
         SchemaItem(id=10, hash_name="Desert Eagle | Blaze"),
     ]
 

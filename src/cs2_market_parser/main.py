@@ -1,8 +1,23 @@
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+
 from fastapi import FastAPI
 
-app = FastAPI(title="CS2 Market Parser")
+from cs2_market_parser.api.router import api_router
 
 
-@app.get("/health")
-def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    yield
+
+
+app = FastAPI(
+    title="CS2 Market Parser API",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url=None,
+    lifespan=lifespan,
+)
+
+
+app.include_router(api_router, prefix="/api/v1")

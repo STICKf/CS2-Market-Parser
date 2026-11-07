@@ -1,4 +1,5 @@
 
+import asyncio
 from collections import Counter
 
 from sqlalchemy import insert, select
@@ -13,6 +14,24 @@ class PriceHistoryService:
     def __init__(self, session: AsyncSession, market_client: MarketAPIClient):
         self.session = session
         self.client = market_client
+
+    async def sync_bulk_history(self, item_ids: list[int], delay: float = 0.5):
+        success_count = 0
+        failed_count = 0
+        for id in item_ids:
+            try:
+                await self.sync_history(item_id=id)
+                success_count += 1
+            except:
+                failed_count += 1
+
+            if delay > 0:
+                await asyncio.sleep(delay=delay)
+
+        return {
+            "success": success_count, 
+            "failed": failed_count
+        }
 
     async def sync_history(self, item_id: int) -> None:
         market_api_history_records = await self.client.get_price_history(item_id=item_id)

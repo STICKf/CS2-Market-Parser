@@ -1,4 +1,3 @@
-
 from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -7,12 +6,12 @@ from cs2_market_parser.database.models.item import Item
 
 
 class ItemsService:
-    def __init__(self, session: AsyncSession, api_client: MarketAPIClient):
+    def __init__(self, session: AsyncSession, market_client: MarketAPIClient):
         self.session = session
-        self.api_client = api_client
+        self.client = market_client
 
     async def sync_items(self) -> None:
-        market_api_items = await self.api_client.get_items()
+        market_api_items = await self.client.get_items()
 
         # Подумать над реализацией: надо или нет, могут ли меняться id, 
         # если да то это бессмысленно
@@ -46,9 +45,9 @@ class ItemsService:
         result = await self.session.execute(statement=stmt)
         return result.scalar() or 0
 
-    async def get_active_items(self) -> list[Item]:
+    async def get_active_item_ids(self) -> list[int]:
         stmt = (
-            select(Item)
+            select(Item.id)
             .where(Item.is_active == True)
         )
         result = await self.session.execute(statement=stmt)

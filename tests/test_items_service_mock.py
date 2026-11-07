@@ -7,7 +7,7 @@ from cs2_market_parser.services import ItemsService
 
 
 @pytest.fixture
-def mock_api_client():
+def mock_market_client():
     client = AsyncMock()
     return client
 
@@ -23,18 +23,18 @@ def mock_session():
 
 
 @pytest.fixture
-def items_service(mock_session, mock_api_client):
-    return ItemsService(session=mock_session, api_client=mock_api_client)
+def items_service(mock_session, mock_market_client):
+    return ItemsService(session=mock_session, market_client=mock_market_client)
 
 
 @pytest.mark.asyncio
 async def test_sync_items_inserts_items(
     items_service: ItemsService, 
     mock_session: AsyncMock, 
-    mock_api_client:AsyncMock, 
+    mock_market_client:AsyncMock, 
     monkeypatch: pytest.MonkeyPatch):
 
-    mock_api_client.get_items.return_value = [
+    mock_market_client.get_items.return_value = [
         Item(id=1, hash_name="AK-47 | Redline"),
         Item(id=2, hash_name="AWP | Asiimov"),
         Item(id=3, hash_name="M4A4 | Howl"),
@@ -57,8 +57,8 @@ async def test_sync_items_inserts_items(
 
 
 @pytest.mark.asyncio
-async def test_sync_items_does_nothing_when_no_new_items(items_service, mock_session, mock_api_client, monkeypatch):
-    mock_api_client.get_items.return_value = [
+async def test_sync_items_does_nothing_when_no_new_items(items_service, mock_session, mock_market_client, monkeypatch):
+    mock_market_client.get_items.return_value = [
         Item(id=1, hash_name="AK-47 | Redline")
     ]
     monkeypatch.setattr(items_service, "_get_all_item_ids", AsyncMock(return_value={1}))
@@ -71,8 +71,8 @@ async def test_sync_items_does_nothing_when_no_new_items(items_service, mock_ses
 
 
 @pytest.mark.asyncio
-async def test_sync_items_with_empty_api_response(items_service, mock_session, mock_api_client, monkeypatch):
-    mock_api_client.get_items.return_value = []
+async def test_sync_items_with_empty_api_response(items_service, mock_session, mock_market_client, monkeypatch):
+    mock_market_client.get_items.return_value = []
     monkeypatch.setattr(items_service, "_get_all_item_ids", AsyncMock(return_value={1, 2, 3}))
 
     await items_service.sync_items()
