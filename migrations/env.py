@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from cs2_market_parser.config import settings
 from cs2_market_parser.database.base import Base
+from cs2_market_parser.database import Item, PriceHistory
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

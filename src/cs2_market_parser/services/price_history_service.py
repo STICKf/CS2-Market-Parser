@@ -22,8 +22,11 @@ class PriceHistoryService:
             try:
                 await self.sync_history(item_id=id)
                 success_count += 1
-            except:
+            except Exception:
+                await self.session.rollback()
                 failed_count += 1
+            finally:
+                self.session.expunge_all()
 
             if delay > 0:
                 await asyncio.sleep(delay=delay)
