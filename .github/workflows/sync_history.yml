@@ -1,0 +1,23 @@
+name: Sync Active Price History (Daily)
+
+on:
+  schedule:
+    # Каждый день в 00:00 UTC (03:00 MSK)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Sync Active Price History
+        run: |
+          echo "Starting daily price history synchronization..."
+          curl --fail-with-body -sS -X GET "${{ secrets.API_BASE_URL }}/api/v1/price_history/sync_active" \
+            -H "X-API-Key: ${{ secrets.API_KEY }}" \
+            --retry 3 \
+            --retry-delay 5 \
+            --max-time 300
+          echo -e "\nPrice history sync completed."

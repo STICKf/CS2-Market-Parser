@@ -1,0 +1,24 @@
+name: Sync Items Catalog (Weekly)
+
+on:
+  schedule:
+    # Раз в неделю (каждое воскресенье) в 01:00 UTC (04:00 MSK)
+    - cron: '0 1 * * 0'
+  workflow_dispatch:
+
+jobs:
+  sync-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Sync Items Catalog
+        run: |
+          echo "Starting weekly catalog synchronization..."
+          curl --fail-with-body -sS -X POST "${{ secrets.API_BASE_URL }}/api/v1/items/sync_catalog" \
+            -H "X-API-Key: ${{ secrets.API_KEY }}" \
+            -H "Content-Type: application/json" \
+            --retry 3 \
+            --retry-delay 5 \
+            --max-time 120
+          echo -e "\nCatalog sync completed."
