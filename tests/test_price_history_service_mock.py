@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from cs2_market_parser.collector.schemas.price_history import HistoryRecord
 from cs2_market_parser.database import PriceHistory
-from cs2_market_parser.schemas.price_history import HistoryRecord
 from cs2_market_parser.services import PriceHistoryService
 
 

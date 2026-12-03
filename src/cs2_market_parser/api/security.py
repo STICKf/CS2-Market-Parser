@@ -1,5 +1,6 @@
 import secrets
-from fastapi import Depends, Security, HTTPException, status
+
+from fastapi import HTTPException, Security, status
 from fastapi.security import APIKeyHeader
 
 from cs2_market_parser.config import settings

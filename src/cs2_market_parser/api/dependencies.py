@@ -1,10 +1,11 @@
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cs2_market_parser.config import settings
 from cs2_market_parser.collector.client import MarketAPIClient
-from cs2_market_parser.services import ItemsService, PriceHistoryService
+from cs2_market_parser.config import settings
 from cs2_market_parser.database.session import async_session_pool
+from cs2_market_parser.services import ItemsService, PriceHistoryService
+
 
 async def get_db():
     async with async_session_pool() as session:

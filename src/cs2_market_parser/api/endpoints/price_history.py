@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends
 
+from cs2_market_parser.api.dependencies import (
+    get_items_service,
+    get_price_history_service,
+)
 from cs2_market_parser.api.security import verify_api_key
 from cs2_market_parser.services import ItemsService, PriceHistoryService
-from cs2_market_parser.api.dependencies import get_items_service, get_price_history_service
-
 
 router = APIRouter(
     prefix="/price_history",

@@ -4,9 +4,9 @@ import asyncio
 import httpx
 from pydantic import ValidationError
 
-from cs2_market_parser.schemas import ItemsResponse, PriceHistoryResponse
-from cs2_market_parser.schemas.item import Item
-from cs2_market_parser.schemas.price_history import HistoryRecord
+from cs2_market_parser.collector.schemas import ItemsResponse, PriceHistoryResponse
+from cs2_market_parser.collector.schemas.item import Item
+from cs2_market_parser.collector.schemas.price_history import HistoryRecord
 
 
 class CollectorClientError(Exception):

@@ -8,8 +8,8 @@ from respx import MockRouter
 
 from cs2_market_parser.collector import MarketAPIClient
 from cs2_market_parser.collector.client import CollectorClientError
+from cs2_market_parser.collector.schemas.item import Item
 from cs2_market_parser.config import settings
-from cs2_market_parser.schemas.item import Item
 
 
 @pytest_asyncio.fixture

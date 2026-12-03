@@ -12,9 +12,9 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import StaticPool
 
+from cs2_market_parser.collector.schemas.item import Item as SchemaItem
 from cs2_market_parser.database.base import Base
 from cs2_market_parser.database.models.item import Item
-from cs2_market_parser.schemas.item import Item as SchemaItem
 from cs2_market_parser.services import ItemsService
 
 
@@ -105,7 +105,6 @@ async def test_sync_items_no_changes_when_database_is_up_to_date(
     db_session: AsyncSession,
     mock_market_client: AsyncMock,
 ) -> None:
-    """Проверяем, что если все скины уже есть, база не меняется."""
 
     item = Item(id=10, hash_name="Desert Eagle | Blaze", is_active=False)
     db_session.add(item)
@@ -122,3 +121,64 @@ async def test_sync_items_no_changes_when_database_is_up_to_date(
 
     assert len(items) == 1
     assert items[0].id == 10
+
+
+@pytest.mark.asyncio
+async def test_search_items_case_insensitive_and_ordering(
+    items_service: ItemsService,
+    db_session: AsyncSession,
+) -> None:
+    db_session.add_all([
+        Item(id=1, hash_name="AWP | Asiimov", is_active=False),
+        Item(id=2, hash_name="AWP | Dragon Lore", is_active=True),
+        Item(id=3, hash_name="AK-47 | Redline", is_active=True),
+        Item(id=4, hash_name="StatTrak™ AWP | Atheris", is_active=False),
+    ])
+    await db_session.commit()
+
+    results = await items_service.search_items(query="awp", limit=10)
+
+    assert len(results) == 3
+    assert results[0].id == 2
+    assert results[0].hash_name == "AWP | Dragon Lore"
+    assert results[0].is_active is True
+
+    assert {item.id for item in results} == {1, 2, 4}
+
+
+@pytest.mark.asyncio
+async def test_search_items_respects_limit(
+    items_service: ItemsService,
+    db_session: AsyncSession,
+) -> None:
+    db_session.add_all([
+        Item(id=i, hash_name=f"AWP | Skin #{i}", is_active=False)
+        for i in range(1, 11)
+    ])
+    await db_session.commit()
+
+    results = await items_service.search_items(query="AWP", limit=3)
+
+    assert len(results) == 3
+
+
+@pytest.mark.asyncio
+async def test_update_active_status_toggles_flag_and_handles_missing(
+    items_service: ItemsService,
+    db_session: AsyncSession,
+) -> None:
+    item = Item(id=27444, hash_name="AWP | Asiimov", is_active=False)
+    db_session.add(item)
+    await db_session.commit()
+
+    updated_on = await items_service.update_active_status(item_id=27444, is_active=True)
+    assert updated_on is not None
+    assert updated_on.id == 27444
+    assert updated_on.is_active is True
+
+    updated_off = await items_service.update_active_status(item_id=27444, is_active=False)
+    assert updated_off is not None
+    assert updated_off.is_active is False
+
+    missing = await items_service.update_active_status(item_id=999999, is_active=True)
+    assert missing is None

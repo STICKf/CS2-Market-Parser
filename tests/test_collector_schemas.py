@@ -4,8 +4,11 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from cs2_market_parser.schemas.item import Item, ItemsResponse
-from cs2_market_parser.schemas.price_history import HistoryRecord, PriceHistoryResponse
+from cs2_market_parser.collector.schemas.item import Item, ItemsResponse
+from cs2_market_parser.collector.schemas.price_history import (
+    HistoryRecord,
+    PriceHistoryResponse,
+)
 
 
 @pytest.fixture

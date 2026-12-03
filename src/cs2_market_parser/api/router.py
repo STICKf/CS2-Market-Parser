@@ -3,7 +3,6 @@ from fastapi import APIRouter
 
 from cs2_market_parser.api.endpoints import health, items, price_history
 
-
 api_router = APIRouter()
 
 

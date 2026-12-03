@@ -1,3 +1,4 @@
+
 from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,6 +38,28 @@ class ItemsService:
         else:
             await self.session.rollback()
 
+    async def search_items(self, query: str, limit: int = 50) -> list[Item]:
+        stmt = (
+            select(Item)
+            .where(Item.hash_name.ilike(f"%{query}%"))
+            .order_by(Item.is_active.desc(), Item.hash_name.asc())
+            .limit(limit)
+        )
+        result = await self.session.execute(statement=stmt)
+        return result.scalars().all()
+
+    async def update_active_status(self, item_id: int, is_active: bool) -> Item | None:
+        stmt = select(Item).where(Item.id == item_id)
+        result = await self.session.execute(statement=stmt)
+        item = result.scalar_one_or_none()
+
+        if item is None:
+            return None
+
+        item.is_active = is_active
+        await self.session.commit()
+        await self.session.refresh(item)
+        return item
 
     async def get_items_count(self) -> int:
         stmt = (

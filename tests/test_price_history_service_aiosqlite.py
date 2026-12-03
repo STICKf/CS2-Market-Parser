@@ -14,9 +14,9 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import StaticPool
 
+from cs2_market_parser.collector.schemas.price_history import HistoryRecord
 from cs2_market_parser.database.base import Base
 from cs2_market_parser.database.models.price_history import PriceHistory
-from cs2_market_parser.schemas.price_history import HistoryRecord
 from cs2_market_parser.services import PriceHistoryService
 
 

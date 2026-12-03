@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from cs2_market_parser.schemas.item import Item
+from cs2_market_parser.collector.schemas.item import Item
 from cs2_market_parser.services import ItemsService
 
 
