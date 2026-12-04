@@ -15,7 +15,7 @@ jobs:
       - name: Sync Active Price History
         run: |
           echo "Starting daily price history synchronization..."
-          curl --fail-with-body -sS -X GET "${{ secrets.API_BASE_URL }}/api/v1/price_history/sync_active" \
+          curl --fail-with-body -sS -X POST "${{ secrets.API_BASE_URL }}/api/v1/price_history/sync_active" \
             -H "X-API-Key: ${{ secrets.API_KEY }}" \
             --retry 3 \
             --retry-delay 5 \
